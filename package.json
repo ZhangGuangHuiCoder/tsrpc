@@ -1,0 +1,69 @@
+{
+  "name": "@ofis/tsrpc",
+  "version": "0.1.0",
+  "description": "Decorator-driven, type-safe RPC with Zod, JWT, and SSE.",
+  "keywords": [
+    "typescript",
+    "rpc",
+    "decorators",
+    "zod",
+    "auth",
+    "jwt",
+    "rbac",
+    "sse",
+    "openapi",
+    "http",
+    "cache",
+    "plugins"
+  ],
+  "homepage": "https://github.com/ZhangGuangHuiCoder/tsrpc#readme",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ZhangGuangHuiCoder/tsrpc.git"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "browser": {
+        "types": "./dist/client/browser.d.ts",
+        "default": "./dist/browser.js"
+      },
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "bun scripts/build.ts",
+    "clean": "bun scripts/clean.ts",
+    "example": "bun scripts/example.ts",
+    "docs": "vitepress dev docs",
+    "release": "bun scripts/release.ts",
+    "test": "bun scripts/test.ts"
+  },
+  "dependencies": {
+    "@ofis/tsorm": "^0.2.0",
+    "@redis/client": "~6.4.0",
+    "cron": "^4.4.2",
+    "jsep": "~1.6.0",
+    "zod": "~4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "~1.4.5",
+    "typescript": "~6.0.3",
+    "vitepress": "^1.6.4"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -1,0 +1,78 @@
+---
+description: "Key-value cache with expiry, backed by the file store or Redis."
+---
+
+# Cache
+
+A key-value cache with expiry that also backs Session and the cron distributed lock. Most apps need no explicit driver: a configured Redis URL selects Redis, otherwise the file store is used; business code reads through the `Cache` facade.
+
+## Configuration
+
+```ts
+await bootstrap({ controllers }); // REDIS_URL present → redis; otherwise → file
+
+// Explicit override:
+await bootstrap({
+  controllers,
+  cache: {
+    store: "file",  // "file" or "redis"; omitted → auto-selected from the Redis URL
+    // redisUrl: process.env.REDIS_URL, // REDIS_URL is already read by default
+  },
+});
+```
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `store` | string \| CacheStore | `redis` when a Redis URL is present, otherwise `file` | `file` or `redis`; other values throw, or pass a custom implementation |
+| `fileDir` | string | `cache` under the system temp dir | File store directory |
+| `redisUrl` | string | `process.env.REDIS_URL` | Required for redis; explicit value wins |
+
+## Drivers
+
+| Aspect | `file` | `redis` |
+| --- | --- | --- |
+| Deployment | Single machine | Shared across machines |
+| Persistence | Local disk; may be cleared on restart | Decided by the Redis setup |
+| Best for | Development, single machine | Production, multiple instances |
+
+Values must be JSON-serializable: `Date` becomes a string and `Map` / `Set` contents are lost. Without a Redis URL the `file` driver is used, with its directory in the system temp dir; that directory may be wiped on restart, so set `fileDir` when data must survive.
+
+## Usage
+
+```ts
+await Cache.set("user:1", { name: "alice" }, 60);
+const user = await Cache.get<{ name: string }>("user:1");
+
+Cache.file.get("key");  // built-in file driver
+Cache.redis.get("key"); // built-in redis driver, URL from cache.redisUrl or REDIS_URL
+```
+
+A custom store passed to `bootstrap({ cache: { store } })` is used as-is. Session always uses the global store, so moving Session means changing that option.
+
+## Custom stores
+
+Implement `CacheStore` to plug in another backend:
+
+```ts
+interface CacheStore<V = unknown> {
+  get(key: string): Promise<V | undefined>;
+  set(key: string, value: V, ttl: number): Promise<void>;
+  touch(key: string, ttl: number): Promise<void>;
+  delete(key: string): Promise<void>;
+  tryAcquireLock(key: string, ttl: number): Promise<boolean>;
+  close?(): Promise<void>;
+}
+```
+
+## Notes
+
+::: tip
+Multiple machines require Redis; otherwise Session and cron locks are local only.
+:::
+
+- Values must be serializable by `JSON.stringify`.
+
+## Next
+
+- [Session](../auth/session.md)
+- [Cron](./cron.md)
