@@ -1,0 +1,37 @@
+// tsorm schema — `bun run example` syncs the table structure and regenerates generated/client.ts
+// See https://tsorm.js.org/
+
+// ====== RBAC single table (aligned with rbac/service.ts) ======
+// Four row types share this one table, distinguished by the type column: group / member / parent / grant.
+// Field lengths are capped by the MySQL utf8mb4 single-row index limit of 3072 bytes.
+model Rbac {
+  id: int @id @auto
+  domain: string(32)          // Tenant isolation; an empty string means global
+  type: string(16)            // group | member | parent | grant
+  v0: string(64)              // Meaning depends on type: groupId / userId / child group / groupId
+  v1: string(64)              // Parent group / groupId / parent group / action
+  v2: string(128)             // Group name / '' / '' / ''
+  level: int                  // Group hierarchy level (1-12) or grant data scope (0-12)
+  when: string(256)           // when expression of a grant row; '' for the other types
+  desc?: string(256)
+
+  @@unique(domain, type, v0, v1, v2, level, when)
+  @@index(domain, type, v0)
+  @@index(domain, type, v1)
+}
+
+// ====== User table ======
+model User {
+  id: int @id @auto
+  bizId: string(64) @unique   // Business id (JWT claims.sub), kept separate from db.id
+  name?: string(128)
+}
+
+// ====== Sample business table ======
+model Task {
+  id: int @id @auto
+  title: string(256)
+  groupId?: string(64)        // Owning group (compared when the data scope is level 2~12)
+  creatorId?: int             // Creator's db.id (compared when the data scope is level 0, self only)
+  createdAt: datetime = now()
+}

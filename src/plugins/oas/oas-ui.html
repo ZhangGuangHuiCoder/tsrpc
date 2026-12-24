@@ -1,0 +1,2099 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="https://tsorm.js.org/logo.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ice OpenAPI</title>
+    <style>
+      :root {
+        --c-sub: #0000009E;
+        --c-border: #00000028;
+        --c-bg-soft: #0000000B;
+        --c-primary: #1d4ed8;
+        --c-primary-soft: #1D4ED814;
+        --c-error: #c81e1e;
+        --c-error-soft: #C81E1E0F;
+        --c-warn: #b45309;
+        --c-bg: #ffffff;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        outline: none !important;
+        font-size: 14px;
+      }
+      html,
+      body,
+      #root {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: var(--c-bg-soft);
+        color: #000;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 2px solid var(--c-primary);
+        outline-offset: 1px;
+      }
+      input[type="checkbox"] {
+        accent-color: var(--c-primary);
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      h3,
+      pre {
+        margin: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+
+      .oas-app {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        padding: 8px;
+        gap: 8px;
+      }
+      .oas-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        height: 32px;
+        flex: none;
+        padding: 0 12px;
+        background: var(--c-bg);
+        border-bottom: 1px solid var(--c-border);
+      }
+      .oas-header-left,
+      .oas-header-right,
+      .oas-brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+      .oas-header-right {
+        margin-left: auto;
+      }
+      .oas-brand-title {
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .oas-header-link {
+        color: var(--c-sub);
+      }
+      .oas-header-link:hover {
+        color: var(--c-primary);
+      }
+      /* 次要文字色统一 */
+      .oas-chip,
+      .oas-version,
+      .oas-tree-head,
+      .oas-kind,
+      .oas-tabs-tab,
+      .oas-tab-count,
+      .oas-status,
+      .oas-empty,
+      .oas-image-meta,
+      .oas-meta-table th[scope="row"] {
+        color: var(--c-sub);
+      }
+
+      .oas-body {
+        display: flex;
+        flex: 1;
+        min-height: 0;
+        gap: 8px;
+      }
+      .oas-sidebar-wrap {
+        width: 240px;
+        flex: none;
+        padding: 10px;
+        overflow: auto;
+        background: var(--c-bg);
+        border-right: 1px solid var(--c-border);
+      }
+      .oas-sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .oas-input-search {
+        width: 100%;
+      }
+      .oas-side-list {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .oas-tree-head {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 4px;
+        font-weight: 600;
+        text-transform: uppercase;
+      }
+      .oas-tree-ops {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+      }
+      .oas-tree-op {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        padding: 5px 6px;
+        color: #000;
+        text-align: left;
+        background: none;
+        border: 0;
+      }
+      .oas-tree-op:hover {
+        background: var(--c-bg-soft);
+      }
+      .oas-tree-op[aria-current="true"] {
+        color: var(--c-primary);
+        background: var(--c-primary-soft);
+        box-shadow: inset 2px 0 0 var(--c-primary);
+        font-weight: 600;
+      }
+      .oas-kind {
+        width: 14px;
+        font-family: monospace;
+      }
+      .oas-kind[data-text] {
+        width: auto;
+        text-transform: uppercase;
+      }
+      .oas-kind[data-kind="query"] {
+        color: var(--c-primary);
+      }
+      .oas-kind[data-kind="mutation"] {
+        color: var(--c-error);
+      }
+
+      .oas-main {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+        gap: 8px;
+      }
+      .oas-req-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .oas-req-combo {
+        display: flex;
+        flex: 1;
+        align-items: stretch;
+        min-width: 0;
+        height: 34px;
+        overflow: hidden;
+        background: var(--c-bg);
+        border: 1px solid var(--c-border);
+      }
+      .oas-req-combo:focus-within {
+        border-color: var(--c-primary);
+      }
+      .oas-req-method-wrap {
+        display: flex;
+        align-items: center;
+        padding: 0 10px;
+        border-right: 1px solid var(--c-border);
+      }
+      .oas-url-input {
+        flex: 1;
+        min-width: 0;
+        padding: 0 10px;
+        font-family: monospace;
+        background: none;
+        border: 0;
+      }
+
+      .oas-workspace {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        flex: 1;
+        gap: 10px;
+        min-height: 0;
+      }
+      .oas-pane {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
+        background: var(--c-bg);
+        border: 1px solid var(--c-border);
+      }
+      .oas-tabs {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-height: 0;
+      }
+      .oas-tabs-nav {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 38px;
+        flex: none;
+        padding: 0 10px;
+        overflow: auto;
+        border-bottom: 1px solid var(--c-border);
+      }
+      .oas-tabs-list {
+        display: flex;
+        align-items: stretch;
+        gap: 12px;
+        height: 100%;
+      }
+      .oas-tabs-tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        height: 100%;
+        padding: 0;
+        background: none;
+        border: 0;
+        border-bottom: 2px solid transparent;
+      }
+      .oas-tabs-tab[data-active="true"] {
+        color: #000;
+        border-bottom-color: var(--c-primary);
+      }
+      .oas-tabs-extra {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-left: auto;
+      }
+      .oas-tabs-body {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-height: 0;
+        padding: 10px;
+        overflow: auto;
+      }
+
+      .oas-btn-primary {
+        color: #fff;
+        background: var(--c-primary);
+        border-color: var(--c-primary);
+      }
+      .oas-btn-primary:hover:not(:disabled) {
+        filter: brightness(0.95);
+      }
+      .oas-btn-send[data-variant="stop"] {
+        color: #fff;
+        background: var(--c-error);
+        border-color: var(--c-error);
+      }
+
+      .oas-json-editor {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 4px;
+        min-height: 0;
+      }
+      .oas-textarea {
+        width: 100%;
+        min-height: 160px;
+        font-family: monospace;
+      }
+      .oas-json-editor .oas-textarea {
+        flex: 1;
+        resize: none;
+      }
+      .oas-alert,
+      .oas-error-head,
+      .oas-json-error {
+        color: var(--c-error);
+        font-weight: 600;
+      }
+
+      .oas-kv-table,
+      .oas-hv-table,
+      .oas-meta-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .oas-kv-table th,
+      .oas-kv-table td,
+      .oas-hv-table th,
+      .oas-hv-table td,
+      .oas-meta-table th,
+      .oas-meta-table td {
+        padding: 6px;
+        text-align: left;
+        vertical-align: top;
+        border-bottom: 1px solid var(--c-border);
+      }
+      .oas-kv-table {
+        table-layout: fixed;
+      }
+      .oas-kv-table td {
+        padding-top: 2px;
+        padding-bottom: 2px;
+      }
+      .oas-kv-table .oas-input {
+        width: 100%;
+        padding: 2px 0;
+        background: transparent;
+        border: 0;
+      }
+      .oas-kv-table .oas-select {
+        max-width: 100%;
+      }
+      .oas-col-check,
+      .oas-col-action {
+        width: 32px;
+      }
+      .oas-col-key {
+        width: 30%;
+      }
+      .oas-col-name {
+        width: 24%;
+      }
+      .oas-col-kind {
+        width: 7em;
+      }
+      .oas-hv-table th[scope="row"],
+      .oas-meta-table th[scope="row"] {
+        white-space: nowrap;
+      }
+      .oas-meta-table th[scope="row"] {
+        font-weight: 500;
+      }
+      .oas-hv-table td,
+      .oas-meta-table td {
+        overflow-wrap: anywhere;
+      }
+      .oas-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .oas-json-body,
+      .oas-meta-json,
+      .oas-raw-body {
+        padding: 8px;
+        font-family: monospace;
+        white-space: pre-wrap;
+        overflow: auto;
+        background: var(--c-bg-soft);
+        border: 1px solid var(--c-border);
+      }
+      .oas-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .oas-status[data-tone="ok"] {
+        color: var(--c-primary);
+      }
+      .oas-status[data-tone="warning"] {
+        color: var(--c-warn);
+      }
+      .oas-status[data-tone="client"],
+      .oas-status[data-tone="server"],
+      .oas-status[data-tone="error"] {
+        color: var(--c-error);
+      }
+
+      .oas-empty {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        text-align: center;
+      }
+      .oas-empty-title {
+        font-weight: 500;
+      }
+      .oas-empty-compact {
+        min-height: 0;
+        padding: 20px 0;
+      }
+
+      .oas-error-card {
+        padding: 8px;
+        background: var(--c-error-soft);
+        border-left: 3px solid var(--c-error);
+      }
+      .oas-error-msg {
+        white-space: pre-wrap;
+      }
+      .oas-file-list {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin: 4px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+      .oas-file-item {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .oas-file-remove {
+        padding: 0 4px;
+        background: none;
+        border: 0;
+      }
+      .oas-image-preview img {
+        max-height: 60vh;
+      }
+
+      .oas-message-container {
+        position: fixed;
+        top: 12px;
+        left: 0;
+        right: 0;
+        text-align: center;
+      }
+      .oas-message {
+        display: inline-block;
+        padding: 4px 8px;
+        background: var(--c-bg);
+        border: 1px solid var(--c-border);
+      }
+
+      @media (max-width: 900px) {
+        .oas-workspace {
+          grid-template-columns: 1fr;
+          grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+        }
+      }
+      @media (max-width: 600px) {
+        .oas-sidebar-wrap {
+          width: 190px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <template id="app-template">
+      <div class="oas-app">
+        <header class="oas-header">
+          <div class="oas-header-left">
+            <div class="oas-brand">
+              <span class="oas-brand-title"> </span>
+            </div>
+            <span class="oas-chip oas-version" hidden> </span>
+          </div>
+          <div class="oas-header-right">
+            <a class="oas-header-link" target="_blank" rel="noreferrer">OpenAPI ↗</a>
+          </div>
+        </header>
+        <div class="oas-body">
+          <aside class="oas-sidebar-wrap"></aside>
+          <main class="oas-main">
+            <div class="oas-req-bar">
+              <div class="oas-req-combo">
+                <span class="oas-req-method-wrap">
+                  <span class="oas-kind" data-text> </span>
+                </span>
+                <input class="oas-url-input" placeholder="Request URL" aria-label="Request URL" spellcheck="false" />
+              </div>
+              <button type="button" class="oas-btn oas-btn-primary oas-btn-send" title="Send">Send</button>
+              <button type="button" class="oas-btn oas-btn-curl" title="Copy as cURL">cURL</button>
+            </div>
+            <div class="oas-workspace">
+              <section class="oas-pane oas-request-pane"></section>
+              <section class="oas-pane oas-response-pane"></section>
+            </div>
+          </main>
+        </div>
+      </div>
+    </template>
+
+    <template id="sidebar-template">
+      <div class="oas-sidebar">
+        <input class="oas-input oas-input-search" placeholder="Search name or path" aria-label="Search operations" />
+        <div class="oas-side-list"></div>
+      </div>
+    </template>
+
+    <template id="tree-group-template">
+      <section class="oas-tree-group">
+        <h3 class="oas-tree-head">
+          <span class="oas-tree-name"> </span>
+          <span class="oas-tree-count"> </span>
+        </h3>
+        <div class="oas-tree-ops"></div>
+      </section>
+    </template>
+
+    <template id="tree-op-template">
+      <button type="button" class="oas-tree-op">
+        <span class="oas-kind"> </span>
+        <span class="oas-tree-name"> </span>
+      </button>
+    </template>
+
+    <template id="tabs-template">
+      <div class="oas-tabs">
+        <div class="oas-tabs-nav" role="tablist">
+          <div class="oas-tabs-list"></div>
+          <div class="oas-tabs-extra"></div>
+        </div>
+        <div class="oas-tabs-body oas-tabs-body-pane"></div>
+      </div>
+    </template>
+    <template id="tab-template">
+      <button type="button" role="tab" class="oas-tabs-tab">
+        <span class="oas-tab-text"> </span>
+        <span class="oas-tab-count" hidden> </span>
+      </button>
+    </template>
+
+    <template id="empty-template">
+      <div class="oas-empty">
+        <span class="oas-empty-title"> </span>
+        <span class="oas-empty-hint" hidden> </span>
+      </div>
+    </template>
+    <template id="alert-template">
+      <div class="oas-alert" role="alert">
+        <span>!</span>
+        <span class="oas-alert-message"> </span>
+      </div>
+    </template>
+    <template id="message-template">
+      <div class="oas-message"></div>
+    </template>
+    <template id="text-button-template">
+      <button type="button" class="oas-btn-text"></button>
+    </template>
+
+    <template id="body-editor-template">
+      <div class="oas-json-editor">
+        <span class="oas-json-error" hidden>Invalid JSON</span>
+        <textarea class="oas-textarea" placeholder="{}" spellcheck="false">
+        
+      </textarea>
+      </div>
+    </template>
+
+    <template id="kv-table-template">
+      <table class="oas-kv-table">
+        <colgroup>
+          <col class="oas-col-check" />
+          <col class="oas-col-key" />
+          <col class="oas-col-value" />
+          <col class="oas-col-action" />
+        </colgroup>
+        <tbody></tbody>
+      </table>
+    </template>
+    <template id="kv-row-template">
+      <tr>
+        <td>
+          <input type="checkbox" />
+        </td>
+        <td>
+          <input class="oas-input" />
+        </td>
+        <td>
+          <input class="oas-input" />
+        </td>
+        <td>
+          <button type="button" class="oas-btn-text" aria-label="Delete">×</button>
+        </td>
+      </tr>
+    </template>
+
+    <template id="fd-table-template">
+      <table class="oas-kv-table oas-fd-table">
+        <colgroup>
+          <col class="oas-col-check" />
+          <col class="oas-col-name" />
+          <col class="oas-col-kind" />
+          <col class="oas-col-value" />
+          <col class="oas-col-action" />
+        </colgroup>
+        <tbody></tbody>
+      </table>
+    </template>
+    <template id="fd-row-template">
+      <tr>
+        <td>
+          <input type="checkbox" />
+        </td>
+        <td>
+          <input class="oas-input" placeholder="Field name" />
+        </td>
+        <td>
+          <select class="oas-select">
+            <option value="text">Text</option>
+            <option value="file">File</option>
+          </select>
+        </td>
+        <td class="oas-fd-value"></td>
+        <td>
+          <button type="button" class="oas-btn-text" aria-label="Delete">×</button>
+        </td>
+      </tr>
+    </template>
+    <template id="file-input-template">
+      <span class="oas-file-input">
+        <input type="file" />
+        <ul class="oas-file-list"></ul>
+      </span>
+    </template>
+    <template id="file-item-template">
+      <li class="oas-file-item">
+        <span class="oas-file-name"> </span>
+        <button type="button" class="oas-file-remove" aria-label="Remove">×</button>
+      </li>
+    </template>
+
+    <template id="header-table-template">
+      <table class="oas-hv-table">
+        <tbody></tbody>
+      </table>
+    </template>
+    <template id="header-row-template">
+      <tr>
+        <th scope="row"></th>
+        <td></td>
+      </tr>
+    </template>
+    <template id="sse-table-template">
+      <table class="oas-hv-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Event</th>
+            <th>Data</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </template>
+    <template id="sse-row-template">
+      <tr>
+        <td class="oas-hv-id"></td>
+        <td class="oas-event"></td>
+        <td>
+          <code class="oas-hv-value"> </code>
+        </td>
+      </tr>
+    </template>
+    <template id="meta-template">
+      <div class="oas-meta">
+        <table class="oas-meta-table">
+          <tbody></tbody>
+        </table>
+      </div>
+    </template>
+    <template id="meta-row-template">
+      <tr>
+        <th scope="row"></th>
+        <td></td>
+      </tr>
+    </template>
+    <template id="error-card-template">
+      <div class="oas-error-card">
+        <div class="oas-error-head">
+          <span>!</span>
+          <span>Request failed</span>
+          <span class="oas-error-code" hidden> </span>
+        </div>
+        <pre class="oas-error-msg">
+          
+        </pre>
+      </div>
+    </template>
+    <template id="image-preview-template">
+      <div class="oas-image-preview">
+        <img alt="Response image preview" />
+        <div class="oas-image-meta"></div>
+      </div>
+    </template>
+
+    <script>
+      (() => {
+        "use strict";
+
+        const cfg = window.__ICE_OAS__ || {
+          title: "API Docs",
+          specUrl: "/oas/openapi.json",
+        };
+        const API_TOKEN_KEY = "ice.oas.api.token";
+        const AUTH_HEADER = "Set-Authorization";
+        const root = document.getElementById("root");
+        const $ = (selector, scope = document) => scope.querySelector(selector);
+        const clone = (id) => document.getElementById(id).content.firstElementChild.cloneNode(true);
+        const pair = () => ({ key: "", value: "", enabled: true });
+        const formField = () => ({
+          key: "",
+          enabled: true,
+          kind: "text",
+          value: "",
+          files: [],
+          multiple: false,
+        });
+        const readApiToken = () => {
+          try {
+            return localStorage.getItem(API_TOKEN_KEY);
+          } catch {
+            return null;
+          }
+        };
+        const writeApiToken = (value) => {
+          try {
+            value ? localStorage.setItem(API_TOKEN_KEY, value) : localStorage.removeItem(API_TOKEN_KEY);
+          } catch {}
+        };
+
+        const activeCount = (rows) => rows.filter((item) => item.enabled && item.key.trim()).length || undefined;
+        const shellQuote = (value) => `'${String(value).replaceAll("'", "'\\''")}'`;
+        const isStreamingResponse = () => Boolean(state.response?.sse && state.response.streaming);
+
+        const state = {
+          doc: null,
+          operations: [],
+          selected: null,
+          specError: null,
+          search: "",
+          url: "",
+          params: [pair()],
+          headers: [pair()],
+          body: "",
+          bodyMode: "json",
+          formFields: [formField()],
+          requestTab: "params",
+          responseTab: "body",
+          schemaTab: undefined,
+          sending: false,
+          response: null,
+          sseController: null,
+          requestController: null,
+          requestSeq: 0,
+          sseView: null,
+          sidebarList: null,
+          urlInput: null,
+          sendButton: null,
+          curlButton: null,
+          kind: null,
+          reqPane: null,
+          respPane: null,
+        };
+
+        function empty(title, hint, compact = false) {
+          const node = clone("empty-template");
+          node.classList.toggle("oas-empty-compact", compact);
+          $(".oas-empty-title", node).textContent = title;
+          if (hint !== undefined) {
+            const h = $(".oas-empty-hint", node);
+            h.hidden = false;
+            h.textContent = hint;
+          }
+          return node;
+        }
+
+        function alertNode(message) {
+          const node = clone("alert-template");
+          $(".oas-alert-message", node).textContent = message;
+          return node;
+        }
+
+        function textButton(text, title, onclick) {
+          const button = clone("text-button-template");
+          button.textContent = text;
+          button.title = title;
+          button.setAttribute("aria-label", title);
+          button.addEventListener("click", onclick);
+          return button;
+        }
+
+        function toast(message) {
+          let host = $(".oas-message-container");
+          if (!host) {
+            host = document.createElement("div");
+            host.className = "oas-message-container";
+            document.body.appendChild(host);
+          }
+          const node = clone("message-template");
+          node.textContent = message;
+          host.appendChild(node);
+          setTimeout(() => {
+            node.style.opacity = "0";
+            setTimeout(() => node.remove(), 200);
+          }, 1800);
+        }
+
+        function findHeaderKey(headers, name) {
+          return Object.keys(headers).find((key) => key.toLowerCase() === name.toLowerCase());
+        }
+
+        function applyToken(headers, token) {
+          if (token && !findHeaderKey(headers, "authorization")) headers.Authorization = token;
+        }
+
+        function requestHeaders() {
+          const headers = {};
+          for (const item of state.headers) if (item.enabled && item.key.trim()) headers[item.key.trim()] = item.value;
+          applyToken(headers, readApiToken());
+          return headers;
+        }
+
+        function parseJson(raw) {
+          try {
+            return JSON.parse(raw);
+          } catch {
+            return undefined;
+          }
+        }
+
+        /** 容错修复常见的“类 JS 对象”写法：未加引号的键、单引号字符串、尾随逗号 */
+        function repairJson(raw) {
+          const out = [];
+          const stack = [];
+          let inStr = null;
+          let pending = null;
+          let atEntryStart = true;
+          const flush = () => {
+            if (pending === null) return;
+            out.push(atEntryStart ? JSON.stringify(pending) : pending);
+            pending = null;
+          };
+          for (let i = 0; i < raw.length;) {
+            const c = raw[i];
+            if (inStr) {
+              if (c === "\\") {
+                const next = raw[i + 1];
+                if (inStr === "'" && next === "'") out.push("'");
+                else {
+                  out.push(c);
+                  if (next !== undefined) out.push(next);
+                }
+                i += next === undefined ? 1 : 2;
+                continue;
+              }
+              if (c === inStr) {
+                out.push('"');
+                inStr = null;
+                i++;
+                continue;
+              }
+              out.push(inStr === "'" && c === '"' ? '\\"' : c);
+              i++;
+              continue;
+            }
+            if (/\s/.test(c)) {
+              out.push(c);
+              i++;
+              continue;
+            }
+            if (c === '"' || c === "'") {
+              flush();
+              inStr = c;
+              out.push('"');
+              i++;
+              continue;
+            }
+            if (c === "{") {
+              flush();
+              stack.push("obj");
+              atEntryStart = true;
+              out.push(c);
+              i++;
+              continue;
+            }
+            if (c === "[") {
+              flush();
+              stack.push("arr");
+              atEntryStart = false;
+              out.push(c);
+              i++;
+              continue;
+            }
+            if (c === "}" || c === "]") {
+              flush();
+              stack.pop();
+              atEntryStart = stack[stack.length - 1] === "obj";
+              out.push(c);
+              i++;
+              continue;
+            }
+            if (c === ":") {
+              flush();
+              atEntryStart = false;
+              out.push(":");
+              i++;
+              continue;
+            }
+            if (c === ",") {
+              flush();
+              let j = i + 1;
+              while (j < raw.length && /\s/.test(raw[j])) j++;
+              if (j < raw.length && (raw[j] === "}" || raw[j] === "]")) {
+                i = j;
+                continue;
+              }
+              out.push(",");
+              atEntryStart = stack[stack.length - 1] === "obj";
+              i++;
+              continue;
+            }
+            if (/[A-Za-z_$0-9]/.test(c)) {
+              pending = (pending ?? "") + c;
+              i++;
+              continue;
+            }
+            flush();
+            out.push(c);
+            i++;
+          }
+          flush();
+          return out.join("");
+        }
+
+        function parseRepaired(raw) {
+          const value = parseJson(raw);
+          return value !== undefined ? value : parseJson(repairJson(raw));
+        }
+        function isValidJson(raw) {
+          if (!raw.trim()) return true;
+          return parseJson(raw) !== undefined;
+        }
+        function formatJson(raw) {
+          if (!raw.trim()) return raw;
+          const value = parseRepaired(raw);
+          return value === undefined ? raw : JSON.stringify(value, null, 2);
+        }
+
+        function kindOf(method, operation) {
+          const declared = operation?.["x-tsrpc-kind"];
+          if (declared) return declared;
+          const content = operation?.responses?.["200"];
+          if (content?.content?.["text/event-stream"]) return "sse";
+          return method === "post" ? "mutation" : "query";
+        }
+        const kindLabel = (kind) => ({ query: "Query", mutation: "Mutation", sse: "SSE", raw: "Raw" })[kind];
+        const kindLetter = (kind) => ({ query: "Q", mutation: "M", sse: "S", raw: "R" })[kind];
+        const methodLabel = (method, operation) => (kindOf(method, operation) === "sse" ? "SSE" : method.toUpperCase());
+        const isSse = (op) => kindOf(op.method, op.operation) === "sse";
+        const opName = (op) =>
+          op.operation.summary ||
+          String(op.operation.operationId || op.id)
+            .split(".")
+            .pop() ||
+          op.id;
+
+        function listOperations(doc) {
+          const result = [];
+          for (const [path, item] of Object.entries(doc.paths || {})) {
+            for (const method of ["get", "post"]) {
+              const operation = item[method];
+              if (operation)
+                result.push({
+                  id: operation.operationId || `${method} ${path}`,
+                  path,
+                  method,
+                  operation,
+                  tag: operation.tags?.[0] || "default",
+                });
+            }
+          }
+          return result;
+        }
+
+        function exampleFromSchema(schema) {
+          if (!schema || typeof schema !== "object") return undefined;
+          if (Array.isArray(schema.examples) && schema.examples.length) return schema.examples[0];
+          if (schema.example !== undefined) return schema.example;
+          if (schema.default !== undefined) return schema.default;
+          if (Array.isArray(schema.enum) && schema.enum.length) return schema.enum[0];
+          if (schema.type === "object" && schema.properties) {
+            const value = {};
+            for (const [key, prop] of Object.entries(schema.properties)) {
+              const item = exampleFromSchema(prop);
+              if (item !== undefined) value[key] = item;
+            }
+            return value;
+          }
+          if (schema.type === "array") {
+            const item = exampleFromSchema(schema.items);
+            return item === undefined ? [] : [item];
+          }
+          if (schema.type === "number" || schema.type === "integer") return 0;
+          if (schema.type === "boolean") return false;
+          if (schema.type === "string") return "";
+          return {};
+        }
+
+        function defaultBodyMode(op) {
+          return op.operation.requestBody?.content?.["multipart/form-data"] ? "form-data" : "json";
+        }
+        function defaultBody(op) {
+          const schema = op.operation.requestBody?.content?.["application/json"]?.schema;
+          if (!schema) return "";
+          const value = exampleFromSchema(schema);
+          return value === undefined ? "" : JSON.stringify(value, null, 2);
+        }
+        function isBinary(schema) {
+          if (!schema) return false;
+          if (schema.format === "binary") return true;
+          return schema.type === "array" && schema.items?.format === "binary";
+        }
+        function defaultFormFields(op) {
+          const schema = op.operation.requestBody?.content?.["multipart/form-data"]?.schema;
+          if (!schema || schema.type !== "object" || !schema.properties) return [formField()];
+          const fields = Object.entries(schema.properties).map(([key, prop]) => ({
+            key,
+            enabled: true,
+            kind: isBinary(prop) ? "file" : "text",
+            value: "",
+            files: [],
+            multiple: prop.type === "array" && isBinary(prop),
+          }));
+          return [...fields, formField()];
+        }
+        function defaultHeaders(op, mode) {
+          return [
+            ...(op.method === "post" && mode === "json"
+              ? [
+                  {
+                    key: "content-type",
+                    value: "application/json",
+                    enabled: true,
+                  },
+                ]
+              : []),
+            pair(),
+          ];
+        }
+        function buildUrl(path, pairs) {
+          const url = new URL(path, location.origin);
+          for (const item of pairs) if (item.enabled && item.key.trim()) url.searchParams.append(item.key.trim(), item.value);
+          return url.toString();
+        }
+
+        function readHash() {
+          const raw = location.hash.replace(/^#/, "");
+          if (!raw.startsWith("api/")) return undefined;
+          try {
+            return decodeURIComponent(raw.slice(4));
+          } catch {
+            return undefined;
+          }
+        }
+        function writeHash(id) {
+          const next = `${location.pathname}${location.search}#api/${encodeURIComponent(id)}`;
+          if (location.hash !== `#api/${encodeURIComponent(id)}`) history.replaceState(null, "", next);
+        }
+
+        async function loadSpec() {
+          state.doc = null;
+          state.operations = [];
+          state.selected = null;
+          state.specError = null;
+          renderSidebarList();
+          try {
+            const res = await fetch(cfg.specUrl, {
+              credentials: "same-origin",
+            });
+            if (res.status === 401) throw new Error("Unauthorized — reload the page to sign in again");
+            if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+            const doc = await res.json();
+            state.doc = doc;
+            state.operations = listOperations(doc);
+            document.title = doc.info?.title || cfg.title;
+            renderHeader();
+            renderSidebarList();
+            const preferred = state.operations.find((op) => op.id === readHash()) || state.operations[0];
+            if (preferred) selectOperation(preferred);
+          } catch (error) {
+            state.specError = error.message || String(error);
+            renderSidebarList();
+          }
+        }
+
+        function resetWorkspace() {
+          clearResponse();
+          state.doc = null;
+          state.operations = [];
+          state.selected = null;
+          state.search = "";
+          state.url = "";
+          state.params = [pair()];
+          state.headers = [pair()];
+          state.body = "";
+          state.bodyMode = "json";
+          state.formFields = [formField()];
+          state.requestTab = "params";
+          state.responseTab = "body";
+          state.schemaTab = undefined;
+        }
+
+        function selectOperation(op) {
+          clearResponse();
+          state.selected = op;
+          state.schemaTab = undefined;
+          state.responseTab = "body";
+          state.bodyMode = defaultBodyMode(op);
+          state.body = defaultBody(op);
+          state.formFields = defaultFormFields(op);
+          state.params = [pair()];
+          state.headers = defaultHeaders(op, state.bodyMode);
+          state.url = buildUrl(op.path, state.params);
+          state.requestTab = op.method === "post" ? "body" : "params";
+          writeHash(op.id);
+          renderHeader();
+          syncSidebarSelection();
+          renderRequestBar();
+          renderRequestTabs();
+          renderResponse();
+        }
+
+        function renderApp() {
+          resetWorkspace();
+          const node = clone("app-template");
+          const sidebar = clone("sidebar-template");
+          $(".oas-sidebar-wrap", node).appendChild(sidebar);
+          state.sidebarList = $(".oas-side-list", sidebar);
+          state.reqPane = $(".oas-request-pane", node);
+          state.respPane = $(".oas-response-pane", node);
+          state.urlInput = $(".oas-url-input", node);
+          state.sendButton = $(".oas-btn-send", node);
+          state.curlButton = $(".oas-btn-curl", node);
+          state.kind = $(".oas-req-bar .oas-kind", node);
+
+          const search = $(".oas-input-search", sidebar);
+          search.value = state.search;
+          search.addEventListener("input", () => {
+            state.search = search.value;
+            renderSidebarList();
+          });
+
+          $(".oas-header-link", node).href = cfg.specUrl;
+          $(".oas-header-link", node).title = `Open ${cfg.specUrl} in a new tab`;
+
+          state.urlInput.addEventListener("input", () => {
+            state.url = state.urlInput.value;
+            updateSendButton();
+          });
+          state.sendButton.addEventListener("click", () => void sendOrStop());
+          state.curlButton.addEventListener("click", () =>
+            copyText(buildCurl()).then(
+              () => toast("cURL command copied"),
+              () => toast("Copy failed"),
+            ),
+          );
+
+          root.replaceChildren(node);
+          renderHeader();
+          renderRequestBar();
+          renderRequestTabs();
+          renderResponse();
+          void loadSpec();
+        }
+
+        function renderHeader() {
+          const brand = $(".oas-brand-title");
+          if (brand) brand.textContent = state.doc?.info?.title || cfg.title;
+          const version = $(".oas-version");
+          if (version) {
+            const value = state.doc?.info?.version;
+            version.hidden = !value;
+            version.textContent = value ? `v${value}` : "";
+          }
+        }
+
+        function renderSidebarList() {
+          if (!state.sidebarList) return;
+          state.sidebarList.replaceChildren();
+          if (state.specError) {
+            state.sidebarList.appendChild(alertNode(state.specError));
+            return;
+          }
+          if (!state.doc) {
+            state.sidebarList.appendChild(empty("Loading…", undefined, true));
+            return;
+          }
+          const keyword = state.search.trim().toLowerCase();
+          const matched = keyword ? state.operations.filter((op) => `${op.tag} ${op.path} ${opName(op)} ${op.operation.description || ""}`.toLowerCase().includes(keyword)) : state.operations;
+          const groups = new Map();
+          for (const op of matched) {
+            let list = groups.get(op.tag);
+            if (!list) groups.set(op.tag, (list = []));
+            list.push(op);
+          }
+          if (groups.size === 0) {
+            state.sidebarList.appendChild(empty(keyword ? "No matching endpoints" : "No endpoints", undefined, true));
+            return;
+          }
+          for (const [tag, ops] of groups) {
+            const group = clone("tree-group-template");
+            $(".oas-tree-name", group).textContent = tag;
+            $(".oas-tree-count", group).textContent = String(ops.length);
+            const rows = $(".oas-tree-ops", group);
+            for (const op of ops) {
+              const row = clone("tree-op-template");
+              const kind = kindOf(op.method, op.operation);
+              const badge = $(".oas-kind", row);
+              badge.textContent = kindLetter(kind);
+              badge.title = kindLabel(kind);
+              badge.dataset.kind = kind;
+              $(".oas-tree-name", row).textContent = opName(op);
+              row.title = `${op.path}${op.operation.deprecated ? " (deprecated)" : ""}`;
+              row.dataset.id = op.id;
+              if (state.selected?.id === op.id) row.setAttribute("aria-current", "true");
+              row.addEventListener("click", () => selectOperation(op));
+              rows.appendChild(row);
+            }
+            state.sidebarList.appendChild(group);
+          }
+        }
+
+        function syncSidebarSelection() {
+          for (const row of state.sidebarList?.querySelectorAll(".oas-tree-op[data-id]") || []) {
+            if (row.dataset.id === state.selected?.id) row.setAttribute("aria-current", "true");
+            else row.removeAttribute("aria-current");
+          }
+        }
+
+        function renderRequestBar() {
+          if (!state.urlInput) return;
+          const op = state.selected;
+          const kind = state.kind;
+          if (kind && op) {
+            const value = kindOf(op.method, op.operation);
+            kind.textContent = kindLabel(value);
+            kind.dataset.kind = value;
+            kind.title = kindLabel(value);
+          }
+          state.urlInput.value = state.url;
+          updateSendButton();
+        }
+
+        function updateSendButton() {
+          if (!state.sendButton) return;
+          const streaming = isStreamingResponse();
+          state.sendButton.textContent = streaming ? "Stop" : state.sending ? "Sending…" : "Send";
+          state.sendButton.disabled = !state.selected || !state.url || (state.sending && !streaming);
+          state.sendButton.title = streaming ? "Stop" : "Send";
+          if (streaming) state.sendButton.dataset.variant = "stop";
+          else delete state.sendButton.dataset.variant;
+          if (state.curlButton) state.curlButton.disabled = !state.url;
+        }
+
+        function mountTabs(host, items, active, onChange, extra) {
+          host.replaceChildren();
+          const node = clone("tabs-template");
+          const list = $(".oas-tabs-list", node);
+          const extraHost = $(".oas-tabs-extra", node);
+          const body = $(".oas-tabs-body", node);
+          const current = items.find((item) => item.key === active) || items[0];
+          for (const item of items) {
+            const tab = clone("tab-template");
+            $(".oas-tab-text", tab).textContent = item.text;
+            if (item.count !== undefined) {
+              const count = $(".oas-tab-count", tab);
+              count.hidden = false;
+              count.textContent = String(item.count);
+            }
+            tab.dataset.active = String(item.key === current?.key);
+            tab.setAttribute("aria-selected", String(item.key === current?.key));
+            tab.addEventListener("click", () => onChange(item.key));
+            list.appendChild(tab);
+          }
+          const extraNode = extra?.();
+          if (extraNode) extraHost.appendChild(extraNode);
+          if (current) body.appendChild(current.content());
+          host.appendChild(node);
+        }
+
+        function renderRequestTabs() {
+          if (!state.reqPane) return;
+          if (!state.selected) {
+            state.reqPane.replaceChildren();
+            return;
+          }
+          const op = state.selected;
+          const items = [];
+          if (op.method === "get")
+            items.push({
+              key: "params",
+              text: "Params",
+              count: activeCount(state.params),
+              content: () => keyValueEditor(state.params, true),
+            });
+          if (op.method === "post")
+            items.push({
+              key: "body",
+              text: "Body",
+              content: () => (state.bodyMode === "form-data" ? formEditor() : bodyEditor()),
+            });
+          items.push({
+            key: "headers",
+            text: "Headers",
+            count: activeCount(state.headers),
+            content: () => keyValueEditor(state.headers, false),
+          });
+          items.push({ key: "meta", text: "Docs", content: docs });
+          const active = items.some((item) => item.key === state.requestTab) ? state.requestTab : items[0].key;
+          state.requestTab = active;
+          mountTabs(
+            state.reqPane,
+            items,
+            active,
+            (key) => {
+              state.requestTab = key;
+              renderRequestTabs();
+            },
+            () =>
+              active === "body" && state.bodyMode === "json"
+                ? textButton("Format", "Format / repair JSON", () => {
+                    state.body = formatJson(state.body);
+                    renderRequestTabs();
+                  })
+                : null,
+          );
+        }
+
+        function keyValueEditor(rows, isParams) {
+          const table = clone("kv-table-template");
+          const tbody = $("tbody", table);
+          const sync = () => {
+            if (!isParams) return;
+            state.url = buildUrl(state.selected.path, state.params);
+            if (state.urlInput) state.urlInput.value = state.url;
+            updateSendButton();
+          };
+          const add = (row) => {
+            const tr = clone("kv-row-template");
+            const checkbox = $("input[type=checkbox]", tr);
+            checkbox.checked = row.enabled;
+            checkbox.addEventListener("change", () => {
+              row.enabled = checkbox.checked;
+              sync();
+            });
+            const inputs = tr.querySelectorAll("input.oas-input");
+            const keyInput = inputs[0];
+            const valueInput = inputs[1];
+            keyInput.value = row.key;
+            valueInput.value = row.value;
+            keyInput.placeholder = "Key";
+            valueInput.placeholder = "Value";
+            const ensure = () => {
+              if (rows[rows.length - 1] !== row || (!row.key && !row.value)) return;
+              const next = pair();
+              rows.push(next);
+              add(next);
+            };
+            keyInput.addEventListener("input", () => {
+              row.key = keyInput.value;
+              ensure();
+              sync();
+            });
+            valueInput.addEventListener("input", () => {
+              row.value = valueInput.value;
+              ensure();
+              sync();
+            });
+            $(".oas-btn-text", tr).addEventListener("click", () => {
+              const index = rows.indexOf(row);
+              if (index >= 0) rows.splice(index, 1);
+              tr.remove();
+              if (rows.length === 0) {
+                const next = pair();
+                rows.push(next);
+                add(next);
+              }
+              sync();
+            });
+            tbody.appendChild(tr);
+          };
+          for (const row of rows) add(row);
+          return table;
+        }
+
+        function formEditor() {
+          const table = clone("fd-table-template");
+          const tbody = $("tbody", table);
+          const add = (field) => {
+            const tr = clone("fd-row-template");
+            const checkbox = $("input[type=checkbox]", tr);
+            checkbox.checked = field.enabled;
+            const name = $("input.oas-input", tr);
+            name.value = field.key;
+            const select = $("select", tr);
+            select.value = field.kind;
+            const valueCell = $(".oas-fd-value", tr);
+            const syncDisabled = () => {
+              name.disabled = !field.enabled;
+              select.disabled = !field.enabled;
+            };
+            const renderValue = () => {
+              valueCell.replaceChildren();
+              if (field.kind === "file") {
+                const wrap = clone("file-input-template");
+                const input = $("input[type=file]", wrap);
+                input.multiple = field.multiple;
+                input.addEventListener("change", () => {
+                  field.files = field.multiple ? [...field.files, ...input.files] : [...input.files];
+                  input.value = "";
+                  renderValue();
+                });
+                const list = $(".oas-file-list", wrap);
+                for (const file of field.files) {
+                  const item = clone("file-item-template");
+                  $(".oas-file-name", item).textContent = file.name;
+                  $(".oas-file-remove", item).addEventListener("click", () => {
+                    field.files = field.files.filter((value) => value !== file);
+                    renderValue();
+                  });
+                  list.appendChild(item);
+                }
+                valueCell.appendChild(wrap);
+              } else {
+                const input = document.createElement("input");
+                input.value = field.value;
+                input.placeholder = "Value";
+                input.className = "oas-input";
+                input.addEventListener("input", () => {
+                  field.value = input.value;
+                });
+                valueCell.appendChild(input);
+              }
+              syncDisabled();
+            };
+            checkbox.addEventListener("change", () => {
+              field.enabled = checkbox.checked;
+              syncDisabled();
+            });
+            name.addEventListener("input", () => {
+              field.key = name.value;
+              if (formFieldsLast(field)) {
+                const next = formField();
+                state.formFields.push(next);
+                add(next);
+              }
+            });
+            select.addEventListener("change", () => {
+              field.kind = select.value;
+              field.value = "";
+              field.files = [];
+              field.multiple = field.kind === "file";
+              renderValue();
+            });
+            $(".oas-btn-text", tr).addEventListener("click", () => {
+              const index = state.formFields.indexOf(field);
+              if (index >= 0) state.formFields.splice(index, 1);
+              tr.remove();
+              if (state.formFields.length === 0) {
+                const next = formField();
+                state.formFields.push(next);
+                add(next);
+              }
+            });
+            renderValue();
+            tbody.appendChild(tr);
+          };
+          for (const field of state.formFields) add(field);
+          return table;
+        }
+        function formFieldsLast(field) {
+          return state.formFields[state.formFields.length - 1] === field && (field.key || field.value || field.files.length > 0);
+        }
+
+        function bodyEditor() {
+          const node = clone("body-editor-template");
+          const area = $("textarea", node);
+          const error = $(".oas-json-error", node);
+          area.value = state.body;
+          const validate = () => {
+            const invalid = !isValidJson(area.value);
+            error.hidden = !invalid;
+            area.dataset.error = String(invalid);
+          };
+          area.addEventListener("input", () => {
+            state.body = area.value;
+            validate();
+          });
+          validate();
+          return node;
+        }
+
+        function jsonPre(value) {
+          const pre = document.createElement("pre");
+          pre.className = "oas-meta-json";
+          pre.textContent = JSON.stringify(value, null, 2);
+          return pre;
+        }
+
+        function docs() {
+          const op = state.selected;
+          if (!op) return empty("Select an endpoint to view its OpenAPI info", undefined, true);
+          const node = clone("meta-template");
+          const tbody = $("tbody", node);
+          const fields = [
+            ["Decorator", kindLabel(kindOf(op.method, op.operation))],
+            ["Method", methodLabel(op.method, op.operation)],
+            ["Operation", op.operation.summary && op.operation.summary !== op.operation.operationId ? `${op.operation.summary} ⦁ ${op.operation.operationId}` : op.operation.operationId],
+            ["Tags", (op.operation.tags || []).join(", ")],
+            ["Deprecated", op.operation.deprecated ? "Yes" : ""],
+            ["Path", op.path],
+            ["Body", requestBodySummary(op.operation)],
+            ["Description", op.operation.description || ""],
+          ].filter((item) => Boolean(item[1]));
+          for (const [label, value] of fields) {
+            const row = clone("meta-row-template");
+            $("th", row).textContent = label;
+            $("td", row).textContent = value;
+            tbody.appendChild(row);
+          }
+          const schemaItems = [];
+          if (op.operation.parameters?.length)
+            schemaItems.push({
+              key: "parameters",
+              text: "Params",
+              content: () => jsonPre(op.operation.parameters),
+            });
+          for (const [media, item] of Object.entries(op.operation.requestBody?.content || {}))
+            if (item.schema)
+              schemaItems.push({
+                key: `requestBody:${media}`,
+                text: `Body · ${media}`,
+                content: () => jsonPre(item.schema),
+              });
+          if (op.operation.responses)
+            schemaItems.push({
+              key: "responses",
+              text: "Responses",
+              content: () => jsonPre(op.operation.responses),
+            });
+          if (schemaItems.length) {
+            const host = document.createElement("div");
+            node.appendChild(host);
+            mountTabs(
+              host,
+              schemaItems,
+              state.schemaTab,
+              (key) => {
+                state.schemaTab = key;
+                renderRequestTabs();
+              },
+              () => null,
+            );
+          }
+          return node;
+        }
+
+        function requestBodySummary(operation) {
+          if (!operation.requestBody) return "";
+          return [operation.requestBody.required ? "Required" : "Optional", ...Object.keys(operation.requestBody.content || {})].join(" · ");
+        }
+
+        function formatSize(bytes) {
+          if (bytes < 1024) return `${bytes} B`;
+          if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+          return `${(bytes / 1024 / 1024).toFixed(2)} MB`;
+        }
+
+        function statusSpan(res) {
+          const status = Number(res.status) || 0;
+          const tone = !status ? "error" : status < 300 ? "ok" : status < 400 ? "warning" : status < 500 ? "client" : "server";
+          const span = document.createElement("span");
+          span.className = "oas-status";
+          span.dataset.tone = tone;
+          const code = document.createElement("span");
+          code.className = "oas-status-code";
+          code.textContent = status ? String(status) : "ERR";
+          const meta = document.createElement("span");
+          meta.className = "oas-status-meta";
+          meta.textContent = [res.statusText, res.durationMs !== undefined ? `${res.durationMs} ms` : "", res.bodySize !== undefined ? formatSize(res.bodySize) : ""].filter(Boolean).join(" · ");
+          span.append(code, meta);
+          return span;
+        }
+
+        function renderResponse() {
+          if (!state.respPane) return;
+          const res = state.response;
+          if (res?.sse) {
+            renderSseResponse(res);
+            return;
+          }
+          state.sseView = null;
+          const items = [
+            {
+              key: "body",
+              text: "Body",
+              content: () => (res ? bodyResponse(res) : empty("Send a request to see the response", "Click Send to try it")),
+            },
+            {
+              key: "headers",
+              text: "Headers",
+              count: res ? Object.keys(res.headers).length || undefined : undefined,
+              content: () => (res ? headerTable(res.headers) : empty("Send a request to see the response")),
+            },
+          ];
+          const active = items.some((item) => item.key === state.responseTab) ? state.responseTab : "body";
+          state.responseTab = active;
+          mountTabs(
+            state.respPane,
+            items,
+            active,
+            (key) => {
+              state.responseTab = key;
+              renderResponse();
+            },
+            () => {
+              if (!res) return null;
+              const wrap = document.createElement("span");
+              wrap.style.display = "contents";
+              wrap.appendChild(statusSpan(res));
+              if (state.responseTab === "body") {
+                wrap.appendChild(
+                  textButton("Copy", "Copy body", () =>
+                    copyText(responseText(res)).then(
+                      () => toast("Copied"),
+                      () => toast("Copy failed"),
+                    ),
+                  ),
+                );
+                wrap.appendChild(textButton("Save", "Download body", () => downloadResponse(res)));
+              }
+              return wrap;
+            },
+          );
+        }
+
+        function bodyResponse(res) {
+          const wrap = document.createElement("div");
+          wrap.className = "oas-stack";
+          if (res.bodyJson && typeof res.bodyJson === "object" && typeof res.bodyJson.message === "string" && (res.bodyJson.code !== undefined || res.status >= 400)) {
+            const card = clone("error-card-template");
+            $(".oas-error-msg", card).textContent = res.bodyJson.message;
+            if (res.bodyJson.code !== undefined) {
+              const code = $(".oas-error-code", card);
+              code.hidden = false;
+              code.textContent = `code: ${res.bodyJson.code}`;
+            }
+            wrap.appendChild(card);
+          }
+          if (res.blobUrl && res.contentType?.startsWith("image/")) {
+            const image = clone("image-preview-template");
+            $("img", image).src = res.blobUrl;
+            $(".oas-image-meta", image).textContent = `${res.contentType} · ${formatSize(res.bodySize || 0)}`;
+            wrap.appendChild(image);
+          } else if (res.bodyJson !== undefined) {
+            const pre = document.createElement("pre");
+            pre.className = "oas-json-body";
+            pre.textContent = JSON.stringify(res.bodyJson, null, 2);
+            wrap.appendChild(pre);
+          } else if (res.textual !== false) {
+            const pre = document.createElement("pre");
+            pre.className = "oas-raw-body";
+            pre.textContent = res.bodyText || "(empty)";
+            wrap.appendChild(pre);
+          } else {
+            const note = empty("Binary content can't be shown as text", undefined, true);
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = "Download";
+            button.addEventListener("click", () => downloadResponse(res));
+            note.appendChild(button);
+            wrap.appendChild(note);
+          }
+          return wrap;
+        }
+
+        function renderSseResponse(res) {
+          const pane = state.respPane;
+          if (!pane) return;
+          let view = state.sseView;
+          if (!view || view.pane !== pane || view.events !== res.events) {
+            pane.replaceChildren();
+            const tabs = clone("tabs-template");
+            const tab = clone("tab-template");
+            $(".oas-tab-text", tab).textContent = "Events";
+            const count = $(".oas-tab-count", tab);
+            tab.dataset.active = "true";
+            tab.setAttribute("aria-selected", "true");
+            $(".oas-tabs-list", tabs).appendChild(tab);
+            const body = $(".oas-tabs-body", tabs);
+            const emptyNode = empty("Connected, waiting for events…", undefined, true);
+            const table = clone("sse-table-template");
+            body.append(emptyNode, table);
+            pane.appendChild(tabs);
+            view = state.sseView = {
+              pane,
+              events: res.events,
+              count,
+              statusHost: $(".oas-tabs-extra", tabs),
+              body,
+              emptyNode,
+              table,
+              tbody: $("tbody", table),
+              rendered: 0,
+            };
+          }
+          view.count.hidden = res.events.length === 0;
+          view.count.textContent = String(res.events.length);
+          view.emptyNode.hidden = res.events.length > 0;
+          $(".oas-empty-title", view.emptyNode).textContent = res.streaming ? "Connected, waiting for events…" : "Connection closed with no events";
+          view.table.hidden = res.events.length === 0;
+          view.statusHost.replaceChildren(
+            statusSpan({
+              ...res,
+              statusText: res.streaming ? "Streaming" : res.statusText,
+            }),
+          );
+          const stick = view.body.scrollHeight - view.body.scrollTop - view.body.clientHeight < 40;
+          for (let index = view.rendered; index < res.events.length; index++) {
+            const event = res.events[index];
+            const row = clone("sse-row-template");
+            $(".oas-hv-id", row).textContent = `#${event.id}`;
+            const name = $(".oas-event", row);
+            if (event.event) name.textContent = event.event;
+            else name.hidden = true;
+            const code = $("code", row);
+            code.textContent = event.data;
+            code.title = event.data;
+            view.tbody.appendChild(row);
+          }
+          view.rendered = res.events.length;
+          if (stick) view.body.scrollTop = view.body.scrollHeight;
+        }
+
+        function headerTable(headers) {
+          const entries = Object.entries(headers);
+          if (entries.length === 0) return empty("(none)", undefined, true);
+          const table = clone("header-table-template");
+          const tbody = $("tbody", table);
+          for (const [key, value] of entries) {
+            const row = clone("header-row-template");
+            $("th", row).textContent = key;
+            $("td", row).textContent = value;
+            tbody.appendChild(row);
+          }
+          return table;
+        }
+
+        function responseText(res) {
+          return res.bodyJson !== undefined ? JSON.stringify(res.bodyJson, null, 2) : res.bodyText || "";
+        }
+
+        function downloadResponse(res) {
+          const href =
+            res.blobUrl ||
+            URL.createObjectURL(
+              new Blob([res.bodyText], {
+                type: res.contentType || "application/octet-stream",
+              }),
+            );
+          const anchor = document.createElement("a");
+          anchor.href = href;
+          anchor.download = res.fileName || "response";
+          anchor.click();
+          if (!res.blobUrl) URL.revokeObjectURL(href);
+        }
+
+        async function copyText(text) {
+          if (navigator.clipboard?.writeText) {
+            try {
+              await navigator.clipboard.writeText(text);
+              return;
+            } catch {}
+          }
+          const area = document.createElement("textarea");
+          area.value = text;
+          area.style.position = "fixed";
+          area.style.opacity = "0";
+          document.body.appendChild(area);
+          area.select();
+          document.execCommand("copy");
+          area.remove();
+        }
+
+        function buildCurl() {
+          const op = state.selected;
+          if (!op) return "";
+          const headers = requestHeaders();
+          const formMode = op.method === "post" && state.bodyMode === "form-data";
+          if (formMode) {
+            const key = findHeaderKey(headers, "content-type");
+            if (key) delete headers[key];
+          }
+          const parts = [`curl -X ${op.method.toUpperCase()} ${shellQuote(state.url)}`];
+          for (const [key, value] of Object.entries(headers)) parts.push(`  -H ${shellQuote(`${key}: ${value}`)}`);
+          if (formMode) {
+            for (const field of state.formFields) {
+              const key = field.key.trim();
+              if (!field.enabled || !key) continue;
+              if (field.kind === "file") for (const file of field.files) parts.push(`  -F ${shellQuote(`${key}=@${file.name}`)}`);
+              else parts.push(`  -F ${shellQuote(`${key}=${field.value}`)}`);
+            }
+          } else if (op.method === "post" && state.body) parts.push(`  --data-raw ${shellQuote(state.body)}`);
+          return parts.join(" \\\n");
+        }
+
+        function closeSse() {
+          state.sseController?.abort();
+          state.sseController = null;
+        }
+
+        function abortRequest() {
+          state.requestController?.abort();
+          state.requestController = null;
+          state.requestSeq++;
+          state.sending = false;
+        }
+
+        function clearResponse() {
+          closeSse();
+          abortRequest();
+          if (state.response?.blobUrl) URL.revokeObjectURL(state.response.blobUrl);
+          state.response = null;
+          state.sseView = null;
+        }
+
+        async function sendOrStop() {
+          if (isStreamingResponse()) {
+            closeSse();
+            state.response = {
+              ...state.response,
+              streaming: false,
+              statusText: "Stopped",
+            };
+            updateSendButton();
+            renderResponse();
+            return;
+          }
+          const op = state.selected;
+          if (!op || state.sending) return;
+          clearResponse();
+          state.sending = true;
+          const seq = ++state.requestSeq;
+          updateSendButton();
+          renderResponse();
+          try {
+            if (isSse(op)) startSse();
+            else {
+              const controller = new AbortController();
+              state.requestController = controller;
+              await sendOnce(seq, controller.signal);
+            }
+          } finally {
+            if (seq === state.requestSeq) {
+              state.requestController = null;
+              state.sending = false;
+              updateSendButton();
+            }
+          }
+        }
+
+        async function sendOnce(seq, signal) {
+          const op = state.selected;
+          if (!op) return;
+          const headers = requestHeaders();
+          const init = { method: op.method.toUpperCase(), headers, signal };
+          if (op.method === "post") {
+            if (state.bodyMode === "form-data") {
+              const key = findHeaderKey(headers, "content-type");
+              if (key) delete headers[key];
+              const form = new FormData();
+              for (const field of state.formFields) if (field.enabled && field.key.trim()) for (const file of field.kind === "file" ? field.files : [field.value]) form.append(field.key.trim(), file);
+              init.body = form;
+            } else if (state.body) {
+              if (!findHeaderKey(headers, "content-type")) headers["content-type"] = "application/json";
+              init.body = state.body;
+            }
+          }
+          const started = performance.now();
+          try {
+            const res = await fetch(state.url, init);
+            const bytes = new Uint8Array(await res.arrayBuffer());
+            if (seq !== state.requestSeq) return;
+            const durationMs = Math.round(performance.now() - started);
+            const setAuth = res.headers.get(AUTH_HEADER);
+            if (setAuth !== null) writeApiToken(setAuth.trim() || null);
+            const contentType = res.headers.get("content-type") || "";
+            const mime = contentType.split(";")[0].trim().toLowerCase();
+            const textual = mime ? mime.startsWith("text/") || /json|xml|javascript|x-www-form-urlencoded|yaml|csv|graphql/.test(mime) || mime === "image/svg+xml" : !bytes.subarray(0, 1024).includes(0);
+            const bodyText = textual ? new TextDecoder().decode(bytes) : "";
+            const bodyJson = bodyText ? parseJson(bodyText) : undefined;
+            const responseHeaders = {};
+            res.headers.forEach((value, key) => {
+              responseHeaders[key] = value;
+            });
+            const blobUrl =
+              bytes.length && (!textual || mime.startsWith("image/"))
+                ? URL.createObjectURL(
+                    new Blob([bytes], {
+                      type: mime || "application/octet-stream",
+                    }),
+                  )
+                : undefined;
+            state.response = {
+              status: res.status,
+              statusText: res.statusText,
+              durationMs,
+              headers: responseHeaders,
+              bodyText,
+              bodyJson,
+              contentType: mime,
+              bodySize: bytes.length,
+              textual,
+              blobUrl,
+            };
+          } catch (error) {
+            if (signal.aborted || seq !== state.requestSeq) return;
+            state.response = {
+              status: 0,
+              statusText: "Network Error",
+              durationMs: 0,
+              headers: {},
+              bodyText: error.message || String(error),
+              bodyJson: undefined,
+              bodySize: 0,
+              textual: true,
+            };
+          }
+          updateSendButton();
+          renderResponse();
+        }
+
+        function startSse() {
+          closeSse();
+          const started = performance.now();
+          const controller = new AbortController();
+          state.sseController = controller;
+          state.response = {
+            status: 200,
+            statusText: "Connected",
+            durationMs: 0,
+            headers: {},
+            bodyText: "",
+            bodySize: undefined,
+            textual: true,
+            sse: true,
+            streaming: true,
+            events: [],
+          };
+          const stream = state.response;
+          updateSendButton();
+          renderResponse();
+          const push = (raw) => {
+            const event = parseSseChunk(raw);
+            if (!event || state.response !== stream) return;
+            stream.events.push({
+              id: stream.events.length + 1,
+              event: event.event,
+              data: event.data,
+            });
+            stream.durationMs = Math.round(performance.now() - started);
+            renderResponse();
+          };
+          void (async () => {
+            try {
+              const headers = {
+                accept: "text/event-stream",
+                ...requestHeaders(),
+              };
+              const res = await fetch(state.url, {
+                method: "GET",
+                headers,
+                signal: controller.signal,
+              });
+              if (!res.ok || !res.body) throw new Error(`${res.status} ${res.statusText}`);
+              const decoder = new TextDecoder();
+              let buffer = "";
+              const reader = res.body.getReader();
+              while (true) {
+                const { done, value } = await reader.read();
+                if (done) {
+                  buffer += decoder.decode();
+                  break;
+                }
+                buffer += decoder.decode(value, { stream: true });
+                buffer = buffer.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+                let index;
+                while ((index = buffer.indexOf("\n\n")) !== -1) {
+                  const chunk = buffer.slice(0, index);
+                  buffer = buffer.slice(index + 2);
+                  push(chunk);
+                }
+              }
+              if (buffer.trim()) push(buffer);
+              if (state.response !== stream) return;
+              state.response = {
+                ...stream,
+                streaming: false,
+                statusText: "Connection closed",
+              };
+            } catch (error) {
+              if (controller.signal.aborted || state.response !== stream) return;
+              state.response = {
+                ...stream,
+                status: 0,
+                streaming: false,
+                statusText: error.message || String(error),
+              };
+            }
+            updateSendButton();
+            renderResponse();
+          })();
+        }
+
+        function parseSseChunk(raw) {
+          let event;
+          const data = [];
+          for (const line of raw.replace(/\r\n?/g, "\n").split("\n")) {
+            if (!line || line.startsWith(":")) continue;
+            const colon = line.indexOf(":");
+            const field = colon === -1 ? line : line.slice(0, colon);
+            let value = colon === -1 ? "" : line.slice(colon + 1);
+            if (value.startsWith(" ")) value = value.slice(1);
+            if (field === "event") event = value;
+            else if (field === "data") data.push(value);
+          }
+          return data.length ? { event, data: data.join("\n") } : null;
+        }
+
+        window.addEventListener("hashchange", () => {
+          const id = readHash();
+          const op = state.operations.find((item) => item.id === id);
+          if (op && op.id !== state.selected?.id) selectOperation(op);
+        });
+        renderApp();
+      })();
+    </script>
+  </body>
+</html>
