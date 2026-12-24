@@ -5,8 +5,8 @@ hero:
   text: "装饰器驱动的类型安全 RPC"
   tagline: "Zod 校验、JWT 与 Session 认证、SSE 流式推送，内置缓存、ORM、定时任务与接口文档。"
   image:
-    src: /logo.svg
-    alt: TSRPC
+    src: https://tsorm.js.org/logo.svg
+    alt: TSORM
   actions:
     - theme: brand
       text: 快速上手

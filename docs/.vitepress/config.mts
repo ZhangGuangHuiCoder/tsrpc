@@ -4,8 +4,12 @@ type Page = [label: string, slug: string];
 type Section = [title: string, dir: string, pages: Page[]];
 
 const repository = "https://github.com/ZhangGuangHuiCoder/tsrpc";
+const logoUrl = "https://tsorm.js.org/logo.svg";
 
-const base = process.env.DOCS_BASE ?? "/";
+const configuredBase = process.env.DOCS_BASE?.trim();
+const base = configuredBase
+  ? `/${configuredBase.replace(/^\/+|\/+$/g, "")}/`
+  : "/";
 
 // Inline boot script: remember the language the visitor picked, and send a first-time
 // Chinese visitor from "/" to "/zh/". The redirect only lands the page view on the
@@ -157,7 +161,7 @@ export default defineConfig({
   base,
   cleanUrls: true,
   head: [
-    ["link", { rel: "icon", type: "image/svg+xml", href: `${base}logo.svg` }],
+    ["link", { rel: "icon", type: "image/svg+xml", href: logoUrl }],
     ["script", {}, bootScript],
   ],
   markdown: {
@@ -171,7 +175,7 @@ export default defineConfig({
     },
   },
   themeConfig: {
-    logo: { src: `${base}logo.svg`, alt: "TSRPC logo" },
+    logo: { src: logoUrl, alt: "TSORM logo" },
     // Sidebar keys are path prefixes, so one map covers both locales.
     sidebar: {
       ...sidebar("/", "en"),

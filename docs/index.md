@@ -5,8 +5,8 @@ hero:
   text: "Decorator-driven, type-safe RPC"
   tagline: "Zod validation, JWT and Session auth, SSE streaming, with cache, ORM, cron and API docs built in."
   image:
-    src: /logo.svg
-    alt: TSRPC
+    src: https://tsorm.js.org/logo.svg
+    alt: TSORM
   actions:
     - theme: brand
       text: Get Started

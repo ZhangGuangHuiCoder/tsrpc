@@ -37,13 +37,16 @@ jobs:
           npm view "@ofis/tsrpc@$VERSION" version >/dev/null 2>&1 || npm publish
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --generate-notes
 
-      # 本仓库 build 只产出 dist，文档站需单独构建
-      - name: Build Docs
-        run: bunx vitepress build docs
-
       - uses: actions/configure-pages@v5
+        id: pages
         with:
           enablement: true
+
+      # 本仓库 build 只产出 dist，文档站需单独构建
+      - name: Build Docs
+        env:
+          DOCS_BASE: ${{ steps.pages.outputs.base_path }}
+        run: bunx vitepress build docs
 
       - uses: actions/upload-pages-artifact@v4
         with:
