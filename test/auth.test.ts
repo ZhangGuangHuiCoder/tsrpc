@@ -92,7 +92,9 @@ describe("JwtService", () => {
     configureJwt({ secret: SECRET_A, expiresIn: "1h", sliding: 0.6 });
 
     const [head, body, sig] = token.split(".") as [string, string, string];
-    const tampered = `${head}.${body}.${sig.slice(0, -1)}${sig.endsWith("a") ? "b" : "a"}`;
+    // 篡改中间字符：末字符含 2 位 base64url 填充位，改它有一定概率解码后签名不变
+    const i = Math.floor(sig.length / 2);
+    const tampered = `${head}.${body}.${sig.slice(0, i)}${sig[i] === "a" ? "b" : "a"}${sig.slice(i + 1)}`;
     await expect(withHeader(tampered, () => new JwtService().verify())).rejects.toMatchObject({ cause: { status: 401 } });
   });
 
